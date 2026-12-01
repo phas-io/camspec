@@ -7,15 +7,17 @@ nav_order: 4
 
 ## Core Structure
 
-A CAMSPEC document consists of four main sections:
+A CAMSPEC document consists of these sections. `customConstraintDefinitions` and `customConstraints` are optional:
 
 ```json
 {
-  "$schema": "https://camspec.org/schema/1.1.0/camspec.json",
-  "version": "1.1.0",
+  "$schema": "https://camspec.org/schema/1.2.0/camspec.json",
+  "version": "1.2.0",
   "manifest": [...],
   "constraints": [...],
   "globalConstraints": [...],
+  "customConstraintDefinitions": [...],
+  "customConstraints": [...],
   "optimization": {...}
 }
 ```
@@ -25,7 +27,7 @@ A CAMSPEC document consists of four main sections:
 The `version` field follows semantic versioning (X.Y.Z format):
 ```json
 {
-  "version": "1.1.0"
+  "version": "1.2.0"
 }
 ```
 
@@ -101,6 +103,34 @@ The `globalConstraints` array defines requirements affecting all models, for exa
   ]
 }
 ```
+
+## Custom Constraints
+
+Added in version 1.2.0.
+
+The `customConstraintDefinitions` array defines manufacturer-specific keys. The `customConstraints` array sets values of those keys on individual models, for example:
+
+```json
+{
+  "customConstraintDefinitions": [
+    {
+      "key": "nestingZone",
+      "name": "Nesting zone",
+      "valueType": "STRING",
+      "allowedValues": ["Zone A", "Zone B"]
+    }
+  ],
+  "customConstraints": [
+    {
+      "manifestId": "550e8400-e29b-41d4-a716-446655440000",
+      "key": "nestingZone",
+      "value": "Zone A"
+    }
+  ]
+}
+```
+
+See [Constraint types](constraint-types.md#custom-constraints) for the rules.
 
 ## Optimization
 
