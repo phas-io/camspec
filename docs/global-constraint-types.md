@@ -25,7 +25,7 @@ Defines the minimum required spacing between any two parts.
   "type": "MIN_PART_DISTANCE",
   "value": {
     "distance": 2.0,
-    "units": "mm"
+    "units": "MM"
   }
 }
 ```
@@ -35,7 +35,7 @@ Defines the minimum required spacing between any two parts.
 | Property | Type | Description |
 |:---------|:-----|:------------|
 | distance | number | Minimum distance between parts (>0) |
-| units | string | Must be "mm", "cm", "in" or "ft" |
+| units | string | Must be "MM", "CM", "IN" or "FT" |
 
 ### Usage Notes
 - Applies to all parts regardless of size

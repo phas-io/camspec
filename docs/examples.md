@@ -19,8 +19,8 @@ You can download an [example, fully formed CAMSPEC file here.](https://camspec.o
 
 ```json
 {
-    "$schema": "https://camspec.org/schema/1.0.0/camspec.json",
-    "version": "1.0.0",
+    "$schema": "https://camspec.org/schema/1.2.0/camspec.json",
+    "version": "1.2.0",
     "manifest": [
         {
             "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -51,8 +51,8 @@ You can download an [example, fully formed CAMSPEC file here.](https://camspec.o
 
 ```json
 {
-  "$schema": "https://camspec.org/schema/1.0.0/camspec.json",
-  "version": "0.1.0",
+  "$schema": "https://camspec.org/schema/1.2.0/camspec.json",
+  "version": "1.2.0",
   "manifest": [
     {
       "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -121,8 +121,8 @@ You can download an [example, fully formed CAMSPEC file here.](https://camspec.o
 
 ```json
 {
-  "$schema": "https://camspec.org/schema/1.0.0/camspec.json",
-  "version": "0.1.0",
+  "$schema": "https://camspec.org/schema/1.2.0/camspec.json",
+  "version": "1.2.0",
   "manifest": [
     {
       "id": "550e8400-e29b-41d4-a716-446655440002",
@@ -217,8 +217,8 @@ You can download an [example, fully formed CAMSPEC file here.](https://camspec.o
 
 ```json
 {
-  "$schema": "https://camspec.org/schema/1.0.0/camspec.json",
-  "version": "0.1.0",
+  "$schema": "https://camspec.org/schema/1.2.0/camspec.json",
+  "version": "1.2.0",
   "manifest": [
     {
       "id": "550e8400-e29b-41d4-a716-446655440005",
@@ -330,4 +330,198 @@ You can download an [example, fully formed CAMSPEC file here.](https://camspec.o
   }
 }
 
+```
+
+## Example 4: Build Preparation and Custom Constraints
+
+This example uses the constraints that version 1.2.0 added: HOLLOW, MAX_INSTANCES_PER_BUILD and custom constraints. It also has a LINEAR_TOLERANCE and a CIRCULARITY_TOLERANCE from version 1.1.0.
+
+- The large housing is hollowed with a 3 mm wall, and at most 4 instances go into one build. The quantity is 10, so the instances go into at least 3 builds
+- The small clip is put in a cage with a mesh distance of 5 mm, in nesting zone "Zone A"
+- The bracket is hollowed with the default wall thickness of the CAM software, and is in nesting zone "Zone B"
+
+```json
+{
+  "$schema": "https://camspec.org/schema/1.2.0/camspec.json",
+  "version": "1.2.0",
+  "manifest": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440010",
+      "file": "large_housing.stl",
+      "format": "STL_BINARY",
+      "name": "Large Housing",
+      "priority": 90,
+      "quantity": 10,
+      "units": "MM",
+      "referenceTransform": {
+        "rotation": [
+          1, 0, 0,
+          0, 1, 0,
+          0, 0, 1
+        ],
+        "translation": [0, 0, 0]
+      }
+    },
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440011",
+      "file": "small_clip.stl",
+      "format": "STL_BINARY",
+      "name": "Small Clip",
+      "priority": 50,
+      "quantity": 40,
+      "units": "MM",
+      "referenceTransform": {
+        "rotation": [
+          1, 0, 0,
+          0, 1, 0,
+          0, 0, 1
+        ],
+        "translation": [0, 0, 0]
+      }
+    },
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440012",
+      "file": "bracket.step",
+      "format": "STEP",
+      "name": "Bracket",
+      "priority": 75,
+      "quantity": 6,
+      "units": "MM",
+      "referenceTransform": {
+        "rotation": [
+          1, 0, 0,
+          0, 1, 0,
+          0, 0, 1
+        ],
+        "translation": [0, 0, 0]
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "manifestId": "550e8400-e29b-41d4-a716-446655440010",
+      "type": "HOLLOW",
+      "value": {
+        "wallThickness": 3,
+        "units": "MM"
+      }
+    },
+    {
+      "manifestId": "550e8400-e29b-41d4-a716-446655440010",
+      "type": "MAX_INSTANCES_PER_BUILD",
+      "value": {
+        "count": 4
+      }
+    },
+    {
+      "manifestId": "550e8400-e29b-41d4-a716-446655440010",
+      "type": "LINEAR_TOLERANCE",
+      "value": {
+        "name": "Flange thickness",
+        "planes": [
+          {
+            "center": [0, 0, 0],
+            "normal": [0, 0, -1],
+            "xAxis": [1, 0, 0],
+            "width": 20,
+            "height": 8,
+            "fitOrientation": true,
+            "searchDistance": 0.5
+          },
+          {
+            "center": [0, 0, 12.5],
+            "normal": [0, 0, 1],
+            "xAxis": [1, 0, 0],
+            "width": 20,
+            "height": 8,
+            "fitOrientation": false,
+            "searchDistance": 0.5
+          }
+        ],
+        "measureDirection": [0, 0, 1],
+        "nominal": 12.5,
+        "upperDeviation": 0.1,
+        "lowerDeviation": -0.05,
+        "units": "MM"
+      }
+    },
+    {
+      "manifestId": "550e8400-e29b-41d4-a716-446655440010",
+      "type": "CIRCULARITY_TOLERANCE",
+      "value": {
+        "name": "Bearing bore",
+        "axis": {
+          "point": [10, 20, 0],
+          "direction": [0, 0, 1]
+        },
+        "radius": 11,
+        "length": 10,
+        "tolerance": 0.02,
+        "fitOrientation": true,
+        "searchDistance": 0.5,
+        "units": "MM"
+      }
+    },
+    {
+      "manifestId": "550e8400-e29b-41d4-a716-446655440012",
+      "type": "HOLLOW",
+      "value": {}
+    }
+  ],
+  "globalConstraints": [
+    {
+      "type": "MIN_PART_DISTANCE",
+      "value": {
+        "distance": 2.0,
+        "units": "MM"
+      }
+    }
+  ],
+  "customConstraintDefinitions": [
+    {
+      "key": "cage",
+      "name": "Cage",
+      "valueType": "BOOLEAN"
+    },
+    {
+      "key": "cageMeshDistance",
+      "name": "Cage mesh distance",
+      "valueType": "NUMBER",
+      "units": "MM",
+      "minimum": 0
+    },
+    {
+      "key": "nestingZone",
+      "name": "Nesting zone",
+      "valueType": "STRING",
+      "allowedValues": ["Zone A", "Zone B"]
+    }
+  ],
+  "customConstraints": [
+    {
+      "manifestId": "550e8400-e29b-41d4-a716-446655440011",
+      "key": "cage",
+      "value": true
+    },
+    {
+      "manifestId": "550e8400-e29b-41d4-a716-446655440011",
+      "key": "cageMeshDistance",
+      "value": 5
+    },
+    {
+      "manifestId": "550e8400-e29b-41d4-a716-446655440011",
+      "key": "nestingZone",
+      "value": "Zone A"
+    },
+    {
+      "manifestId": "550e8400-e29b-41d4-a716-446655440012",
+      "key": "nestingZone",
+      "value": "Zone B"
+    }
+  ],
+  "optimization": {
+    "strategy": "MAXIMIZE_DENSITY",
+    "weight": 1.0
+  }
+}
 ```
