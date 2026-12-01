@@ -315,3 +315,147 @@ Specifies a circularity (roundness) tolerance for a cylindrical feature, for exa
 - Bores for bearings and bushings
 - Shafts and pins
 - Round sealing surfaces
+
+---
+
+# Build Preparation Constraints
+
+Added in version 1.2.0.
+
+Build preparation constraints tell CAM software how to prepare a part for the build. They do not restrict where or how a part is placed, except where this section says so.
+
+## HOLLOW
+
+Specifies that the part must be hollowed before it is built.
+
+### Schema
+```json
+{
+  "manifestId": "550e8400-e29b-41d4-a716-446655440000",
+  "type": "HOLLOW",
+  "value": {
+    "wallThickness": 3,
+    "units": "MM"
+  }
+}
+```
+
+### Properties
+
+| Property | Type | Description |
+|:---------|:-----|:------------|
+| wallThickness | number | Optional wall thickness of the hollowed part (more than 0) |
+| units | string | Must be "MM", "CM", "IN" or "FT". Required when `wallThickness` is given |
+
+### Usage Notes
+- If `wallThickness` is not given, the CAM software uses its own default wall thickness
+- The value has no other properties. An empty value `{}` is valid
+- A part has at most 1 HOLLOW constraint
+
+### Example Use Cases
+- Large parts where solid material costs too much
+- Parts where a lighter weight is necessary
+
+---
+
+## MAX_INSTANCES_PER_BUILD
+
+Specifies the largest number of instances of a part in one build.
+
+### Schema
+```json
+{
+  "manifestId": "550e8400-e29b-41d4-a716-446655440000",
+  "type": "MAX_INSTANCES_PER_BUILD",
+  "value": {
+    "count": 5
+  }
+}
+```
+
+### Properties
+
+| Property | Type | Description |
+|:---------|:-----|:------------|
+| count | integer | The largest number of instances of this manifest entry in one build (1 or more) |
+
+### Usage Notes
+- The limit applies to the instances of this manifest entry only. Other parts in the same build do not count
+- If `quantity` in the manifest entry is more than `count`, the instances go into more than 1 build
+- A part has at most 1 MAX_INSTANCES_PER_BUILD constraint
+
+### Example Use Cases
+- Spread the risk of a failed build over more than 1 build
+- Limit the number of identical parts for traceability
+
+---
+
+# Custom Constraints
+
+Added in version 1.2.0.
+
+Custom constraints carry manufacturer-specific instructions that no standard constraint type covers. CAMSPEC defines their shape, not their meaning. The meaning of a key belongs to the manufacturer that defines it, and the manufacturer's own CAM scripts read it.
+
+A custom constraint has 2 parts:
+
+1. A definition in `customConstraintDefinitions`. It gives the key, the type of the value and, for numbers, the units
+2. A value in `customConstraints`. It sets the value of the key on 1 manifest entry
+
+## Definitions
+
+### Schema
+```json
+{
+  "customConstraintDefinitions": [
+    { "key": "cage", "name": "Cage", "valueType": "BOOLEAN" },
+    { "key": "cageMeshDistance", "name": "Cage mesh distance", "valueType": "NUMBER", "units": "MM", "minimum": 0 },
+    { "key": "maxPartsPerCage", "name": "Max parts per cage", "valueType": "INTEGER", "minimum": 1 },
+    { "key": "nestingZone", "name": "Nesting zone", "valueType": "STRING", "allowedValues": ["Zone A", "Zone B"] }
+  ]
+}
+```
+
+### Properties
+
+| Property | Type | Required | Description |
+|:---------|:-----|:---------|:------------|
+| key | string | Yes | Machine-readable key. It starts with a letter and contains only letters, digits, `_`, `.` and `-`. Unique in the file |
+| name | string | No | Human-readable label |
+| description | string | No | Description of the key |
+| valueType | string | Yes | Must be "BOOLEAN", "INTEGER", "NUMBER" or "STRING" |
+| units | string | No | Units of the value: "MM", "CM", "IN", "FT", "DEG" or "RAD". Only for INTEGER and NUMBER |
+| minimum | number | No | Smallest allowed value. Only for INTEGER and NUMBER |
+| maximum | number | No | Largest allowed value. Only for INTEGER and NUMBER |
+| allowedValues | array[string] | No | The allowed values. Only for STRING |
+
+## Values
+
+### Schema
+```json
+{
+  "customConstraints": [
+    { "manifestId": "550e8400-e29b-41d4-a716-446655440000", "key": "cage", "value": true },
+    { "manifestId": "550e8400-e29b-41d4-a716-446655440000", "key": "cageMeshDistance", "value": 5 },
+    { "manifestId": "550e8400-e29b-41d4-a716-446655440000", "key": "nestingZone", "value": "Zone A" }
+  ]
+}
+```
+
+### Properties
+
+| Property | Type | Description |
+|:---------|:-----|:------------|
+| manifestId | string | The manifest entry that the value applies to |
+| key | string | A key from `customConstraintDefinitions` |
+| value | boolean, number or string | Must match the `valueType` of the definition of the key |
+
+### Usage Notes
+- A manifest entry has at most 1 value for each key
+- A value of an INTEGER key is a whole number
+- The units of the definition apply to every value of the key
+- Use a standard constraint type where one exists. For example, use HOLLOW, not a custom "hollowing" key
+- CAM software that does not know a key ignores it
+
+### Example Use Cases
+- Machine-specific settings, for example a named nesting zone
+- Process settings of the manufacturer, for example a sinterbox (cage)
